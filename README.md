@@ -365,6 +365,49 @@ This ensures each environment (`dev`, `sit`, `prod`) has its **own isolated stat
 
 ---
 
+Yes — ✅ **`var.` is fixed** in Terraform syntax.
+
+It’s the **built-in prefix** used to reference **input variables** that you define in `variables.tf` (or anywhere in your configuration).
+
+---
+
+### 🧩 Think of it like this:
+
+| Type of item      | How you reference it     | Example                  |
+| ----------------- | ------------------------ | ------------------------ |
+| **Variable**      | `var.<name>`             | `var.min_size`           |
+| **Local value**   | `local.<name>`           | `local.instance_name`    |
+| **Resource**      | `<resource_type>.<name>` | `aws_instance.web.id`    |
+| **Module output** | `module.<name>.<output>` | `module.network.vpc_id`  |
+| **Data source**   | `data.<type>.<name>`     | `data.aws_ami.ubuntu.id` |
+
+---
+
+### 🧠 Example:
+
+```hcl
+variable "min_size" {
+  type    = number
+  default = 2
+}
+
+resource "aws_autoscaling_group" "asg" {
+  min_size = var.min_size   # ← must use "var." prefix
+}
+```
+
+You **can’t omit** the `var.` —
+Terraform would not know whether `min_size` refers to a variable, local, or attribute otherwise.
+
+---
+
+### ✅ Summary:
+
+* `var.` → always required to access declared variables
+* It’s part of Terraform’s standard syntax (not customizable)
+* Similar fixed prefixes exist: `local.`, `data.`, `module.`, etc.
+
+
 ---
 
 ## 🌳 Common Terraform Branching Strategies (for multiple apps)
